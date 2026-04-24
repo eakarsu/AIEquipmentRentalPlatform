@@ -1,0 +1,123 @@
+import React, { useState } from 'react';
+import api from '../api';
+import toast from 'react-hot-toast';
+import { FiTruck, FiMail, FiLock, FiLogIn, FiUserPlus } from 'react-icons/fi';
+
+export default function Login({ onLogin }) {
+  const [isRegister, setIsRegister] = useState(false);
+  const [form, setForm] = useState({ email: '', password: '', name: '' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const endpoint = isRegister ? '/auth/register' : '/auth/login';
+      const { data } = await api.post(endpoint, form);
+      toast.success(isRegister ? 'Account created!' : 'Welcome back!');
+      onLogin(data.user, data.token);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillDemo = () => {
+    setForm({ email: 'demo@rental.com', password: 'password123', name: 'Demo User' });
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-500 rounded-2xl shadow-lg shadow-indigo-500/30 mb-4">
+            <FiTruck className="text-white" size={32} />
+          </div>
+          <h1 className="text-3xl font-bold text-white">AI Equipment Rental</h1>
+          <p className="text-indigo-300 mt-2">Intelligent Equipment Marketplace</p>
+        </div>
+
+        {/* Form */}
+        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/10">
+          <h2 className="text-xl font-bold text-white mb-6">{isRegister ? 'Create Account' : 'Sign In'}</h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {isRegister && (
+              <div>
+                <label className="block text-sm text-indigo-200 mb-1">Name</label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  placeholder="Your name"
+                  required={isRegister}
+                />
+              </div>
+            )}
+            <div>
+              <label className="block text-sm text-indigo-200 mb-1">Email</label>
+              <div className="relative">
+                <FiMail className="absolute left-3 top-3.5 text-indigo-300" size={18} />
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm text-indigo-200 mb-1">Password</label>
+              <div className="relative">
+                <FiLock className="absolute left-3 top-3.5 text-indigo-300" size={18} />
+                <input
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30"
+            >
+              {loading ? 'Please wait...' : (
+                <>
+                  {isRegister ? <FiUserPlus size={18} /> : <FiLogIn size={18} />}
+                  {isRegister ? 'Create Account' : 'Sign In'}
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Demo Button */}
+          <button
+            onClick={fillDemo}
+            className="w-full mt-4 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white rounded-xl font-semibold transition-all shadow-lg shadow-emerald-500/20"
+          >
+            Fill Demo Credentials
+          </button>
+
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => setIsRegister(!isRegister)}
+              className="text-indigo-300 hover:text-white text-sm transition-colors"
+            >
+              {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

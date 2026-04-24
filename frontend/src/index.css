@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+
+/* AI Response Styling */
+.ai-response h1 { @apply text-2xl font-bold mt-4 mb-2 text-indigo-700; }
+.ai-response h2 { @apply text-xl font-semibold mt-3 mb-2 text-indigo-600; }
+.ai-response h3 { @apply text-lg font-semibold mt-2 mb-1 text-gray-800; }
+.ai-response p { @apply mb-2 leading-relaxed; }
+.ai-response ul { @apply list-disc pl-6 mb-3 space-y-1; }
+.ai-response ol { @apply list-decimal pl-6 mb-3 space-y-1; }
+.ai-response li { @apply leading-relaxed; }
+.ai-response strong { @apply font-semibold text-gray-900; }
+.ai-response code { @apply bg-gray-100 px-1 py-0.5 rounded text-sm text-indigo-700; }
+.ai-response blockquote { @apply border-l-4 border-indigo-300 pl-4 italic text-gray-600 my-2; }
+.ai-response table { @apply w-full border-collapse my-3; }
+.ai-response th { @apply bg-indigo-50 border border-gray-200 px-3 py-2 text-left font-semibold; }
+.ai-response td { @apply border border-gray-200 px-3 py-2; }
