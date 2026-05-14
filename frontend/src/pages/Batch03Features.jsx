@@ -1,0 +1,100 @@
+// === Batch 03 Gaps & Frontend Mounts ===
+// Auto-generated frontend page (lean v0). Wires Custom Feature Suggestions
+// and Gap endpoints (AI counterparts + non-AI features) to backend routes.
+import React, { useState } from 'react';
+
+const API_BASE = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || 'http://localhost:4000/api';
+
+const FEATURES = [
+  { kind: 'cfs', slug: 'cf-agentic-marketplace', label: 'Agentic marketplace', desc: '"I need a excavator in Austin for 3 days, budget $500/day" → finds matches, negotiates price, handles paperwork', endpoint: '/cf-agentic-marketplace' },
+  { kind: 'cfs', slug: 'cf-computer-vision-damage-assessment', label: 'Computer vision damage assessment', desc: 'Upload photos of damaged equipment, auto-calculate repair costs', endpoint: '/cf-computer-vision-damage-assessment' },
+  { kind: 'cfs', slug: 'cf-dynamic-pricing-by-season-demand', label: 'Dynamic pricing by season/demand', desc: 'Real-time price adjustments based on local demand', endpoint: '/cf-dynamic-pricing-by-season-demand' },
+  { kind: 'cfs', slug: 'cf-peer-to-peer-insurance', label: 'Peer-to-peer insurance', desc: 'Risk pooling for equipment owners, premiums based on historical claims', endpoint: '/cf-peer-to-peer-insurance' },
+  { kind: 'cfs', slug: 'cf-white-label-platform', label: 'White-label platform', desc: 'Franchise model for regional operators', endpoint: '/cf-white-label-platform' },
+  { kind: 'cfs', slug: 'cf-integration-with-job-boards', label: 'Integration with job boards', desc: 'Parse construction jobs, auto-alert relevant equipment owners', endpoint: '/cf-integration-with-job-boards' },
+  { kind: 'cfs', slug: 'cf-maintenance-marketplace', label: 'Maintenance marketplace', desc: 'Connect renters with nearby maintenance/repair providers', endpoint: '/cf-maintenance-marketplace' },
+  { kind: 'gap-ai', slug: 'gap-ai-no-competitor-pricing-real-time-scraper', label: 'No competitor-pricing real-time scraper', desc: 'No competitor-pricing real-time scraper', endpoint: '/gap-no-competitor-pricing-real-time-scraper' },
+  { kind: 'gap-ai', slug: 'gap-ai-no-fleet-analytics-utilisation-idle-time', label: 'No fleet-analytics (utilisation/idle-time)', desc: 'No fleet-analytics (utilisation/idle-time)', endpoint: '/gap-no-fleet-analytics-utilisation-idle-time' },
+  { kind: 'gap-ai', slug: 'gap-ai-no-insurance-claim-photo-assistant-integrated-with-the-claim', label: 'No insurance-claim photo assistant integrated with the claim', desc: 'No insurance-claim photo assistant integrated with the claim flow', endpoint: '/gap-no-insurance-claim-photo-assistant-integrated-with-the-claim' },
+  { kind: 'gap-non', slug: 'gap-non-no-notifications-subsystem-no-in-app-messaging-surfaced', label: 'No notifications subsystem (no in-app messaging surfaced)', desc: 'No notifications subsystem (no in-app messaging surfaced)', endpoint: '/gap-no-notifications-subsystem-no-in-app-messaging-surfaced' },
+  { kind: 'gap-non', slug: 'gap-non-no-calendar-availability-module', label: 'No calendar/availability module', desc: 'No calendar/availability module', endpoint: '/gap-no-calendar-availability-module' },
+  { kind: 'gap-non', slug: 'gap-non-limited-insurance-integration-no-carrier-api', label: 'Limited insurance integration (no carrier API)', desc: 'Limited insurance integration (no carrier API)', endpoint: '/gap-limited-insurance-integration-no-carrier-api' },
+  { kind: 'gap-non', slug: 'gap-non-no-compliance-document-module-safety-liability', label: 'No compliance-document module (safety/liability)', desc: 'No compliance-document module (safety/liability)', endpoint: '/gap-no-compliance-document-module-safety-liability' },
+  { kind: 'gap-non', slug: 'gap-non-no-multi-currency-observed-despite-cross-border-potential', label: 'No multi-currency observed despite cross-border potential', desc: 'No multi-currency observed despite cross-border potential', endpoint: '/gap-no-multi-currency-observed-despite-cross-border-potential' },
+  { kind: 'gap-non', slug: 'gap-non-no-messaging-between-renter-and-owner', label: 'No messaging between renter and owner', desc: 'No messaging between renter and owner', endpoint: '/gap-no-messaging-between-renter-and-owner' },
+];
+
+function authHeaders() {
+  const t = (typeof window !== 'undefined') ? localStorage.getItem('token') : null;
+  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) };
+}
+
+export default function Batch03Features() {
+  const [active, setActive] = useState(FEATURES[0]?.slug);
+  const [input, setInput] = useState('');
+  const [results, setResults] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const current = FEATURES.find(f => f.slug === active) || FEATURES[0];
+
+  async function run() {
+    if (!current) return;
+    setLoading(true); setError(null);
+    try {
+      let parsed;
+      try { parsed = input ? JSON.parse(input) : {}; } catch { parsed = { input }; }
+      const r = await fetch(`${API_BASE}${current.endpoint}`, {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify(parsed)
+      });
+      let body; try { body = await r.json(); } catch { body = { raw: await r.text() }; }
+      if (!r.ok) setError(body.error || `HTTP ${r.status}`);
+      setResults(prev => ({ ...prev, [current.slug]: body }));
+    } catch (e) {
+      setError(String(e.message || e));
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <div style={{ padding: 24, fontFamily: 'system-ui, sans-serif' }}>
+      <h2 style={{ marginTop: 0 }}>Batch 03 Features <small style={{ color: '#64748b', fontWeight: 400 }}>(AIEquipmentRentalPlatform)</small></h2>
+      <p style={{ color: '#475569', maxWidth: 720 }}>
+        Audit-driven AI counterparts, non-AI feature gaps, and custom feature suggestions.
+        Backend endpoints prefixed <code>/api/cf-*</code> (custom features) and <code>/api/gap-*</code> (gap fills).
+      </p>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '12px 0' }}>
+        {FEATURES.map(f => (
+          <button key={f.slug} onClick={() => setActive(f.slug)}
+            style={{ padding: '6px 10px', borderRadius: 4, border: '1px solid #cbd5e1',
+                     background: active === f.slug ? '#1e40af' : '#f8fafc',
+                     color: active === f.slug ? 'white' : '#0f172a', cursor: 'pointer', fontSize: 12 }}>
+            <span style={{ opacity: 0.7, marginRight: 4 }}>[{f.kind}]</span>{f.label}
+          </button>
+        ))}
+      </div>
+      {current && (
+        <div style={{ marginTop: 16, padding: 16, background: '#f8fafc', borderRadius: 6, border: '1px solid #e2e8f0' }}>
+          <div style={{ marginBottom: 8 }}>
+            <strong>{current.label}</strong>
+            <div style={{ color: '#475569', fontSize: 13 }}>{current.desc}</div>
+            <div style={{ color: '#64748b', fontSize: 11, marginTop: 4 }}>POST <code>{current.endpoint}</code></div>
+          </div>
+          <textarea value={input} onChange={e => setInput(e.target.value)}
+            placeholder='Optional JSON input (e.g. {"query":"..."})'
+            style={{ width: '100%', minHeight: 80, padding: 8, fontFamily: 'monospace', fontSize: 12, border: '1px solid #cbd5e1', borderRadius: 4 }} />
+          <div style={{ marginTop: 8 }}>
+            <button onClick={run} disabled={loading}
+              style={{ padding: '8px 16px', background: '#1e40af', color: 'white', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: loading ? 0.6 : 1 }}>
+              {loading ? 'Running…' : 'Run'}
+            </button>
+          </div>
+          {error && (<div style={{ marginTop: 12, padding: 10, background: '#fee2e2', color: '#991b1b', borderRadius: 4, fontSize: 13 }}>{error}</div>)}
+          {results[current.slug] && (
+            <pre style={{ marginTop: 12, padding: 10, background: '#0b1020', color: '#cbd5e1', borderRadius: 4, overflow: 'auto', maxHeight: 360, fontSize: 12 }}>
+              {typeof results[current.slug] === 'string' ? results[current.slug] : JSON.stringify(results[current.slug], null, 2)}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

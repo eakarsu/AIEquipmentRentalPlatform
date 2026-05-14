@@ -26,6 +26,17 @@ import AIRoutePlanner from './pages/ai/AIRoutePlanner';
 import AIRiskAssessment from './pages/ai/AIRiskAssessment';
 import AIDescriptionGenerator from './pages/ai/AIDescriptionGenerator';
 import AIInsuranceAdvisor from './pages/ai/AIInsuranceAdvisor';
+import AIFleetAnalytics from './pages/ai/AIFleetAnalytics';
+import AIInsuranceClaimAssist from './pages/ai/AIInsuranceClaimAssist';
+import AIDynamicSeasonalPricing from './pages/ai/AIDynamicSeasonalPricing';
+import AIAgenticMarketplaceSearch from './pages/ai/AIAgenticMarketplaceSearch';
+import AIInsights from './pages/AIInsights';
+import NearbyEquipment from './pages/NearbyEquipment';
+import DamageReports from './pages/DamageReports';
+import Bids from './pages/Bids';
+import Identity from './pages/Identity';
+
+import Batch03Features from './pages/Batch03Features';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -75,6 +86,7 @@ function App() {
       <main className={`flex-1 overflow-y-auto transition-all duration-300 ${sidebarOpen ? 'ml-64' : 'ml-16'}`}>
         <div className="p-6">
           <Routes>
+          <Route path="/batch03" element={<Batch03Features />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/equipment" element={<Equipment />} />
             <Route path="/equipment/:id" element={<EquipmentDetail />} />
@@ -98,6 +110,15 @@ function App() {
             <Route path="/ai/risk-assessment" element={<AIRiskAssessment />} />
             <Route path="/ai/description-generator" element={<AIDescriptionGenerator />} />
             <Route path="/ai/insurance-advisor" element={<AIInsuranceAdvisor />} />
+            <Route path="/ai/fleet-analytics" element={<AIFleetAnalytics />} />
+            <Route path="/ai/insurance-claim-assist" element={<AIInsuranceClaimAssist />} />
+            <Route path="/ai/dynamic-seasonal-pricing" element={<AIDynamicSeasonalPricing />} />
+            <Route path="/ai/agentic-marketplace-search" element={<AIAgenticMarketplaceSearch />} />
+            <Route path="/ai-insights" element={<AIInsights />} />
+            <Route path="/nearby" element={<NearbyEquipment />} />
+            <Route path="/damage-reports" element={<DamageReports />} />
+            <Route path="/bids" element={<Bids />} />
+            <Route path="/identity" element={<Identity />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </div>
