@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FiHome, FiTruck, FiFileText, FiStar, FiCpu, FiLogOut, FiMenu, FiChevronDown, FiChevronRight,
   FiDollarSign, FiTarget, FiTrendingUp, FiTool, FiFile, FiMessageSquare, FiShield,
-  FiBarChart2, FiTag, FiThumbsUp, FiPackage, FiMap, FiAlertTriangle, FiEdit, FiUmbrella } from 'react-icons/fi';
+  FiBarChart2, FiTag, FiThumbsUp, FiPackage, FiMap, FiAlertTriangle, FiEdit, FiUmbrella, FiArchive,
+  FiMapPin, FiAlertOctagon, FiUserCheck, FiLayers } from 'react-icons/fi';
 
 const aiFeatures = [
   { path: '/ai/price-optimization', label: 'Price Optimization', icon: FiDollarSign },
@@ -30,8 +31,14 @@ export default function Sidebar({ user, onLogout, isOpen, onToggle }) {
   const mainNav = [
     { path: '/dashboard', label: 'Dashboard', icon: FiHome },
     { path: '/equipment', label: 'Equipment', icon: FiTruck },
+    { path: '/nearby', label: 'Nearby', icon: FiMapPin },
     { path: '/rentals', label: 'Rentals', icon: FiFileText },
+    { path: '/bids', label: 'Bids', icon: FiTrendingUp },
     { path: '/reviews', label: 'Reviews', icon: FiStar },
+    { path: '/damage-reports', label: 'Damage Reports', icon: FiAlertOctagon },
+    { path: '/identity', label: 'Identity', icon: FiUserCheck },
+    { path: '/ai-insights', label: 'AI Insights', icon: FiArchive },
+    { path: '/custom-views', label: 'Rental Views', icon: FiLayers },
   ];
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');

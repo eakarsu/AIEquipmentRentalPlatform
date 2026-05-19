@@ -51,26 +51,34 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
-// Update review
+// Update review — only the author or admin
 router.put('/:id', auth, async (req, res) => {
   try {
+    const existing = await pool.query('SELECT user_id FROM reviews WHERE id = $1', [req.params.id]);
+    if (existing.rows.length === 0) return res.status(404).json({ error: 'Review not found' });
+    if (existing.rows[0].user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Only the author can update this review' });
+    }
     const { rating, comment } = req.body;
     const result = await pool.query(
       'UPDATE reviews SET rating=$1, comment=$2, updated_at=NOW() WHERE id=$3 RETURNING *',
       [rating, comment, req.params.id]
     );
-    if (result.rows.length === 0) return res.status(404).json({ error: 'Review not found' });
     res.json(result.rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Delete review
+// Delete review — only the author or admin
 router.delete('/:id', auth, async (req, res) => {
   try {
-    const result = await pool.query('DELETE FROM reviews WHERE id = $1 RETURNING *', [req.params.id]);
-    if (result.rows.length === 0) return res.status(404).json({ error: 'Review not found' });
+    const existing = await pool.query('SELECT user_id FROM reviews WHERE id = $1', [req.params.id]);
+    if (existing.rows.length === 0) return res.status(404).json({ error: 'Review not found' });
+    if (existing.rows[0].user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Only the author can delete this review' });
+    }
+    await pool.query('DELETE FROM reviews WHERE id = $1', [req.params.id]);
     res.json({ message: 'Review deleted successfully' });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -1,11 +1,34 @@
 const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
-const { callOpenRouter } = require('../openrouter');
+const { callOpenRouter, parseAIJson } = require('../openrouter');
+const { aiRateLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 
+// Helper: persist AI result to ai_insights table (with JSONB parse via parseAIJson)
+async function persistInsight(insightType, entityId, entityType, resultText, userId) {
+  try {
+    const parsed = parseAIJson(resultText);
+    await pool.query(
+      `INSERT INTO ai_insights (insight_type, entity_id, entity_type, result_text, result_json, model_used, user_id)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`,
+      [
+        insightType,
+        entityId || null,
+        entityType || null,
+        resultText,
+        parsed ? JSON.stringify(parsed) : null,
+        process.env.OPENROUTER_MODEL || 'anthropic/claude-3-5-sonnet-20241022',
+        userId || null,
+      ]
+    );
+  } catch (err) {
+    console.error('Failed to persist AI insight:', err.message);
+  }
+}
+
 // 1. AI Price Optimization
-router.post('/price-optimization', auth, async (req, res) => {
+router.post('/price-optimization', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, category, condition, location, current_rate } = req.body;
     const prompt = `Analyze the optimal rental pricing for this equipment:
@@ -29,6 +52,7 @@ router.post('/price-optimization', auth, async (req, res) => {
       'You are an expert equipment rental pricing analyst. Provide specific, actionable pricing recommendations with exact dollar amounts.',
       prompt
     );
+    await persistInsight('price-optimization', null, 'equipment', result, req.user.id);
     res.json({ analysis: result, type: 'price-optimization' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -36,7 +60,7 @@ router.post('/price-optimization', auth, async (req, res) => {
 });
 
 // 2. AI Equipment Matching
-router.post('/equipment-matching', auth, async (req, res) => {
+router.post('/equipment-matching', auth, aiRateLimiter, async (req, res) => {
   try {
     const { project_description, budget, duration, location } = req.body;
     const equipment = await pool.query("SELECT * FROM equipment WHERE status = 'available' LIMIT 20");
@@ -63,6 +87,7 @@ router.post('/equipment-matching', auth, async (req, res) => {
       'You are an AI equipment rental consultant. Match customers with the perfect equipment based on their project needs, budget, and location.',
       prompt
     );
+    await persistInsight('equipment-matching', null, 'platform', result, req.user.id);
     res.json({ analysis: result, type: 'equipment-matching' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -70,7 +95,7 @@ router.post('/equipment-matching', auth, async (req, res) => {
 });
 
 // 3. AI Demand Forecasting
-router.post('/demand-forecast', auth, async (req, res) => {
+router.post('/demand-forecast', auth, aiRateLimiter, async (req, res) => {
   try {
     const { category, location, time_period } = req.body;
     const rentals = await pool.query(
@@ -99,6 +124,9 @@ router.post('/demand-forecast', auth, async (req, res) => {
       'You are an AI demand forecasting specialist for the equipment rental industry. Provide data-driven forecasts and actionable insights.',
       prompt
     );
+
+    await persistInsight('demand-forecast', null, 'platform', result, req.user.id);
+
     res.json({ analysis: result, type: 'demand-forecast' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -106,9 +134,9 @@ router.post('/demand-forecast', auth, async (req, res) => {
 });
 
 // 4. AI Maintenance Predictor
-router.post('/maintenance-predictor', auth, async (req, res) => {
+router.post('/maintenance-predictor', auth, aiRateLimiter, async (req, res) => {
   try {
-    const { equipment_name, category, age_months, usage_hours, last_maintenance, condition_rating } = req.body;
+    const { equipment_id, equipment_name, category, age_months, usage_hours, last_maintenance, condition_rating } = req.body;
     const prompt = `Predict maintenance needs for this equipment:
 
     - Equipment: ${equipment_name}
@@ -130,6 +158,9 @@ router.post('/maintenance-predictor', auth, async (req, res) => {
       'You are an AI equipment maintenance specialist. Provide predictive maintenance analysis based on equipment data.',
       prompt
     );
+
+    await persistInsight('maintenance-predictor', equipment_id || null, 'equipment', result, req.user.id);
+
     res.json({ analysis: result, type: 'maintenance-predictor' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -137,7 +168,7 @@ router.post('/maintenance-predictor', auth, async (req, res) => {
 });
 
 // 5. AI Contract Generator
-router.post('/contract-generator', auth, async (req, res) => {
+router.post('/contract-generator', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, renter_name, owner_name, daily_rate, start_date, end_date, terms } = req.body;
     const prompt = `Generate a professional equipment rental contract:
@@ -166,6 +197,7 @@ router.post('/contract-generator', auth, async (req, res) => {
       'You are a legal contract specialist for equipment rentals. Generate professional, comprehensive rental agreements.',
       prompt
     );
+    await persistInsight('contract-generator', null, 'rental', result, req.user.id);
     res.json({ analysis: result, type: 'contract-generator' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -173,7 +205,7 @@ router.post('/contract-generator', auth, async (req, res) => {
 });
 
 // 6. AI Customer Support Chatbot
-router.post('/chatbot', auth, async (req, res) => {
+router.post('/chatbot', auth, aiRateLimiter, async (req, res) => {
   try {
     const { message, context } = req.body;
     const equipment = await pool.query('SELECT name, category, daily_rate, status FROM equipment LIMIT 10');
@@ -192,6 +224,7 @@ router.post('/chatbot', auth, async (req, res) => {
       'You are a friendly and knowledgeable customer support AI for an equipment rental platform. Help customers find equipment, answer questions about rentals, and resolve issues.',
       prompt
     );
+    await persistInsight('chatbot', null, 'conversation', result, req.user.id);
     res.json({ response: result, type: 'chatbot' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -199,9 +232,9 @@ router.post('/chatbot', auth, async (req, res) => {
 });
 
 // 7. AI Fraud Detection
-router.post('/fraud-detection', auth, async (req, res) => {
+router.post('/fraud-detection', auth, aiRateLimiter, async (req, res) => {
   try {
-    const { renter_name, rental_amount, equipment_value, rental_duration, location, payment_method } = req.body;
+    const { rental_id, renter_name, rental_amount, equipment_value, rental_duration, location, payment_method } = req.body;
     const prompt = `Analyze this rental transaction for potential fraud:
 
     Renter: ${renter_name}
@@ -223,6 +256,9 @@ router.post('/fraud-detection', auth, async (req, res) => {
       'You are an AI fraud detection specialist for equipment rentals. Analyze transactions for suspicious patterns and provide risk assessments.',
       prompt
     );
+
+    await persistInsight('fraud-detection', rental_id || null, 'rental', result, req.user.id);
+
     res.json({ analysis: result, type: 'fraud-detection' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -230,7 +266,7 @@ router.post('/fraud-detection', auth, async (req, res) => {
 });
 
 // 8. AI Market Analysis
-router.post('/market-analysis', auth, async (req, res) => {
+router.post('/market-analysis', auth, aiRateLimiter, async (req, res) => {
   try {
     const { category, region, analysis_type } = req.body;
     const equipment = await pool.query('SELECT category, COUNT(*) as count, AVG(daily_rate) as avg_rate FROM equipment GROUP BY category');
@@ -258,6 +294,7 @@ router.post('/market-analysis', auth, async (req, res) => {
       'You are a market research analyst specializing in the equipment rental industry. Provide data-driven market insights and strategic recommendations.',
       prompt
     );
+    await persistInsight('market-analysis', null, 'platform', result, req.user.id);
     res.json({ analysis: result, type: 'market-analysis' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -265,7 +302,7 @@ router.post('/market-analysis', auth, async (req, res) => {
 });
 
 // 9. AI Equipment Valuation
-router.post('/equipment-valuation', auth, async (req, res) => {
+router.post('/equipment-valuation', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, category, age_years, condition, original_price, usage_level } = req.body;
     const prompt = `Provide a professional valuation for this equipment:
@@ -290,6 +327,7 @@ router.post('/equipment-valuation', auth, async (req, res) => {
       'You are an AI equipment valuation expert. Provide accurate, market-based equipment valuations with detailed analysis.',
       prompt
     );
+    await persistInsight('equipment-valuation', null, 'equipment', result, req.user.id);
     res.json({ analysis: result, type: 'equipment-valuation' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -297,7 +335,7 @@ router.post('/equipment-valuation', auth, async (req, res) => {
 });
 
 // 10. AI Review Analyzer
-router.post('/review-analyzer', auth, async (req, res) => {
+router.post('/review-analyzer', auth, aiRateLimiter, async (req, res) => {
   try {
     const { reviews } = req.body;
     const reviews_list = await pool.query('SELECT r.*, e.name as equipment_name FROM reviews r JOIN equipment e ON r.equipment_id = e.id ORDER BY r.created_at DESC LIMIT 20');
@@ -322,6 +360,7 @@ router.post('/review-analyzer', auth, async (req, res) => {
       'You are an AI review analyst. Analyze customer reviews to extract insights, patterns, and actionable recommendations for an equipment rental platform.',
       prompt
     );
+    await persistInsight('review-analyzer', null, 'platform', result, req.user.id);
     res.json({ analysis: result, type: 'review-analyzer' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -329,7 +368,7 @@ router.post('/review-analyzer', auth, async (req, res) => {
 });
 
 // 11. AI Inventory Optimizer
-router.post('/inventory-optimizer', auth, async (req, res) => {
+router.post('/inventory-optimizer', auth, aiRateLimiter, async (req, res) => {
   try {
     const equipment = await pool.query(`
       SELECT e.category, e.status, COUNT(*) as count, AVG(e.daily_rate) as avg_rate,
@@ -360,6 +399,7 @@ router.post('/inventory-optimizer', auth, async (req, res) => {
       'You are an AI inventory optimization specialist for equipment rental. Provide data-driven recommendations to maximize inventory utilization and revenue.',
       prompt
     );
+    await persistInsight('inventory-optimizer', null, 'platform', result, req.user.id);
     res.json({ analysis: result, type: 'inventory-optimizer' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -367,7 +407,7 @@ router.post('/inventory-optimizer', auth, async (req, res) => {
 });
 
 // 12. AI Route Planner
-router.post('/route-planner', auth, async (req, res) => {
+router.post('/route-planner', auth, aiRateLimiter, async (req, res) => {
   try {
     const { deliveries } = req.body;
     const prompt = `Plan optimal delivery routes for equipment rentals:
@@ -388,6 +428,7 @@ router.post('/route-planner', auth, async (req, res) => {
       'You are an AI logistics and route planning specialist for equipment deliveries. Optimize delivery routes for efficiency and cost savings.',
       prompt
     );
+    await persistInsight('route-planner', null, 'platform', result, req.user.id);
     res.json({ analysis: result, type: 'route-planner' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -395,7 +436,7 @@ router.post('/route-planner', auth, async (req, res) => {
 });
 
 // 13. AI Risk Assessment
-router.post('/risk-assessment', auth, async (req, res) => {
+router.post('/risk-assessment', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, rental_value, renter_history, project_type, duration } = req.body;
     const prompt = `Assess rental risk for this transaction:
@@ -420,6 +461,7 @@ router.post('/risk-assessment', auth, async (req, res) => {
       'You are an AI risk assessment specialist for equipment rentals. Evaluate rental risks and provide mitigation strategies.',
       prompt
     );
+    await persistInsight('risk-assessment', null, 'rental', result, req.user.id);
     res.json({ analysis: result, type: 'risk-assessment' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -427,7 +469,7 @@ router.post('/risk-assessment', auth, async (req, res) => {
 });
 
 // 14. AI Description Generator
-router.post('/description-generator', auth, async (req, res) => {
+router.post('/description-generator', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, category, features, condition } = req.body;
     const prompt = `Generate a compelling, professional rental listing description:
@@ -449,6 +491,7 @@ router.post('/description-generator', auth, async (req, res) => {
       'You are a professional copywriter specializing in equipment rental listings. Create compelling, accurate descriptions that drive rentals.',
       prompt
     );
+    await persistInsight('description-generator', null, 'equipment', result, req.user.id);
     res.json({ analysis: result, type: 'description-generator' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -456,7 +499,7 @@ router.post('/description-generator', auth, async (req, res) => {
 });
 
 // 15. AI Insurance Advisor
-router.post('/insurance-advisor', auth, async (req, res) => {
+router.post('/insurance-advisor', auth, aiRateLimiter, async (req, res) => {
   try {
     const { equipment_name, equipment_value, rental_duration, usage_type } = req.body;
     const prompt = `Provide insurance advice for this equipment rental:
@@ -480,7 +523,84 @@ router.post('/insurance-advisor', auth, async (req, res) => {
       'You are an insurance advisor specializing in equipment rentals. Provide comprehensive insurance recommendations.',
       prompt
     );
+    await persistInsight('insurance-advisor', null, 'rental', result, req.user.id);
     res.json({ analysis: result, type: 'insurance-advisor' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/ai-insights - list with pagination, filter by insight_type
+router.get('/insights', auth, async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+    const { insight_type } = req.query;
+
+    let whereClause = 'WHERE user_id = $1';
+    const params = [req.user.id];
+
+    if (insight_type) {
+      params.push(insight_type);
+      whereClause += ` AND insight_type = $${params.length}`;
+    }
+
+    const countResult = await pool.query(
+      `SELECT COUNT(*) FROM ai_insights ${whereClause}`,
+      params
+    );
+    const total = parseInt(countResult.rows[0].count);
+
+    params.push(limit, offset);
+    const result = await pool.query(
+      `SELECT * FROM ai_insights ${whereClause} ORDER BY created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    res.json({
+      data: result.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/ai-insights/:entity_type/:entity_id - history for specific entity
+router.get('/insights/:entity_type/:entity_id', auth, async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+    const { entity_type, entity_id } = req.params;
+
+    const countResult = await pool.query(
+      'SELECT COUNT(*) FROM ai_insights WHERE user_id = $1 AND entity_type = $2 AND entity_id = $3',
+      [req.user.id, entity_type, entity_id]
+    );
+    const total = parseInt(countResult.rows[0].count);
+
+    const result = await pool.query(
+      `SELECT * FROM ai_insights WHERE user_id = $1 AND entity_type = $2 AND entity_id = $3
+       ORDER BY created_at DESC LIMIT $4 OFFSET $5`,
+      [req.user.id, entity_type, entity_id, limit, offset]
+    );
+
+    res.json({
+      data: result.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

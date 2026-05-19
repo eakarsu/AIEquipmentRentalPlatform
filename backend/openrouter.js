@@ -1,6 +1,42 @@
 const fetch = require('node-fetch');
 require('dotenv').config({ path: '../.env' });
 
+/**
+ * parseAIJson — 3-strategy JSON parser for AI responses.
+ * Strategy 1: Direct JSON.parse on trimmed content.
+ * Strategy 2: Strip ```json ... ``` (or ``` ... ```) markdown fences and parse.
+ * Strategy 3: Greedy regex extraction of first {...} or [...] block.
+ * Returns parsed object or null if all strategies fail.
+ */
+function parseAIJson(content) {
+  if (!content || typeof content !== 'string') return null;
+
+  // Strategy 1: direct parse
+  try {
+    return JSON.parse(content.trim());
+  } catch {}
+
+  // Strategy 2: strip markdown code fences
+  try {
+    const fenced = content.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenced && fenced[1]) {
+      return JSON.parse(fenced[1].trim());
+    }
+  } catch {}
+
+  // Strategy 3: greedy first JSON object/array
+  try {
+    const objMatch = content.match(/\{[\s\S]*\}/);
+    if (objMatch) return JSON.parse(objMatch[0]);
+  } catch {}
+  try {
+    const arrMatch = content.match(/\[[\s\S]*\]/);
+    if (arrMatch) return JSON.parse(arrMatch[0]);
+  } catch {}
+
+  return null;
+}
+
 async function callOpenRouter(systemPrompt, userPrompt, options = {}) {
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -11,7 +47,7 @@ async function callOpenRouter(systemPrompt, userPrompt, options = {}) {
       'X-Title': 'AI Equipment Rental Platform',
     },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || 'anthropic/claude-haiku-4.5',
+      model: process.env.OPENROUTER_MODEL || 'anthropic/claude-3-5-sonnet-20241022',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
@@ -30,4 +66,4 @@ async function callOpenRouter(systemPrompt, userPrompt, options = {}) {
   return data.choices[0].message.content;
 }
 
-module.exports = { callOpenRouter };
+module.exports = { callOpenRouter, parseAIJson };

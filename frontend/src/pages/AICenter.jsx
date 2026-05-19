@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiDollarSign, FiTarget, FiTrendingUp, FiTool, FiFile, FiMessageSquare, FiShield,
-  FiBarChart2, FiTag, FiThumbsUp, FiPackage, FiMap, FiAlertTriangle, FiEdit, FiUmbrella, FiCpu } from 'react-icons/fi';
+  FiBarChart2, FiTag, FiThumbsUp, FiPackage, FiMap, FiAlertTriangle, FiEdit, FiUmbrella, FiCpu, FiSearch } from 'react-icons/fi';
 
 const features = [
   { path: '/ai/price-optimization', label: 'Price Optimization', icon: FiDollarSign, desc: 'AI-powered pricing recommendations based on market analysis', color: 'from-green-500 to-emerald-600' },
@@ -19,6 +19,10 @@ const features = [
   { path: '/ai/risk-assessment', label: 'Risk Assessment', icon: FiAlertTriangle, desc: 'Assess rental transaction risks', color: 'from-rose-500 to-rose-600' },
   { path: '/ai/description-generator', label: 'Description Generator', icon: FiEdit, desc: 'Generate compelling equipment listings', color: 'from-sky-500 to-sky-600' },
   { path: '/ai/insurance-advisor', label: 'Insurance Advisor', icon: FiUmbrella, desc: 'AI insurance recommendations for rentals', color: 'from-fuchsia-500 to-fuchsia-600' },
+  { path: '/ai/fleet-analytics', label: 'Fleet Analytics', icon: FiBarChart2, desc: 'Utilization trends and idle-time analytics', color: 'from-cyan-500 to-cyan-600' },
+  { path: '/ai/insurance-claim-assist', label: 'Insurance Claim Assist', icon: FiFile, desc: 'Generate structured claim narrative from damage reports', color: 'from-fuchsia-500 to-fuchsia-600' },
+  { path: '/ai/dynamic-seasonal-pricing', label: 'Dynamic Seasonal Pricing', icon: FiTrendingUp, desc: 'Demand-aware seasonal price multipliers', color: 'from-emerald-500 to-emerald-600' },
+  { path: '/ai/agentic-marketplace-search', label: 'Agentic Marketplace Search', icon: FiSearch, desc: 'Ranked picks plus negotiation strategy from a free-text need', color: 'from-indigo-500 to-indigo-600' },
 ];
 
 export default function AICenter() {
@@ -33,7 +37,7 @@ export default function AICenter() {
           </div>
           <div>
             <h1 className="text-3xl font-bold">AI Center</h1>
-            <p className="text-gray-500">15 AI-powered features at your fingertips</p>
+            <p className="text-gray-500">19 AI-powered features at your fingertips</p>
           </div>
         </div>
       </div>

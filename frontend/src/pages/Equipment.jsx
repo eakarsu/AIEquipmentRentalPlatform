@@ -27,8 +27,9 @@ export default function Equipment() {
 
   const loadEquipment = async () => {
     try {
-      const { data } = await api.get('/equipment');
-      setEquipment(data);
+      const { data } = await api.get('/equipment', { params: { page: 1, limit: 100 } });
+      // API returns { data: [], pagination: {} } — fall back to raw array for older builds
+      setEquipment(Array.isArray(data) ? data : (data?.data || []));
     } catch (err) { toast.error('Failed to load equipment'); }
   };
 
