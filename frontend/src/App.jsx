@@ -37,6 +37,7 @@ import Bids from './pages/Bids';
 import Identity from './pages/Identity';
 
 import Batch03Features from './pages/Batch03Features';
+import CustomViewsPage from './pages/CustomViewsPage';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -87,6 +88,7 @@ function App() {
         <div className="p-6">
           <Routes>
           <Route path="/batch03" element={<Batch03Features />} />
+          <Route path="/custom-views" element={<CustomViewsPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/equipment" element={<Equipment />} />
             <Route path="/equipment/:id" element={<EquipmentDetail />} />

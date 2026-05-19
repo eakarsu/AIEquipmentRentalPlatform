@@ -92,6 +92,14 @@ try {
   else app.use('/api', _batch03);
 } catch (_e) { /* batch03 gap routes optional */ }
 
+// === Custom Views (Rental Views) - mounted BEFORE 404 handler ===
+try {
+  app.use('/api/custom-views', require('./routes/customViews'));
+} catch (_e) { console.error('[customViews] mount failed:', _e.message); }
+
+// 404 fallback for unmatched /api routes (after all real routes)
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found', path: req.path }));
+
 app.listen(PORT, () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
   // Background AI pricing autotune.
