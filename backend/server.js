@@ -78,6 +78,7 @@ app.use('/api/p2p-insurance', require('./routes/p2pInsurance'));
 app.use('/api/white-label', require('./routes/whiteLabel'));
 app.use('/api/job-board-integration', require('./routes/jobBoardIntegration'));
 app.use('/api/maintenance-marketplace', require('./routes/maintenanceMarketplace'));
+app.use('/api/return-inspection', require('./routes/returnInspection'));
 
 // Health check
 app.get('/api/health', (req, res) => {

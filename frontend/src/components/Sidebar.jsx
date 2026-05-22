@@ -36,6 +36,7 @@ export default function Sidebar({ user, onLogout, isOpen, onToggle }) {
     { path: '/bids', label: 'Bids', icon: FiTrendingUp },
     { path: '/reviews', label: 'Reviews', icon: FiStar },
     { path: '/damage-reports', label: 'Damage Reports', icon: FiAlertOctagon },
+    { path: '/return-inspection', label: 'Return Inspection', icon: FiTool },
     { path: '/identity', label: 'Identity', icon: FiUserCheck },
     { path: '/ai-insights', label: 'AI Insights', icon: FiArchive },
     { path: '/custom-views', label: 'Rental Views', icon: FiLayers },

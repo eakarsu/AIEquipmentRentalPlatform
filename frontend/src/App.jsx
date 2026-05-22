@@ -35,9 +35,15 @@ import NearbyEquipment from './pages/NearbyEquipment';
 import DamageReports from './pages/DamageReports';
 import Bids from './pages/Bids';
 import Identity from './pages/Identity';
+import ReturnInspection from './pages/ReturnInspection';
 
 import Batch03Features from './pages/Batch03Features';
 import CustomViewsPage from './pages/CustomViewsPage';
+
+import CodexCustomVizFeature from './pages/CodexCustomVizFeature';
+import CodexOperationsFeature from './pages/CodexOperationsFeature';
+
+import TimelineView from './pages/TimelineView';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -87,6 +93,10 @@ function App() {
       <main className={`flex-1 overflow-y-auto transition-all duration-300 ${sidebarOpen ? 'ml-64' : 'ml-16'}`}>
         <div className="p-6">
           <Routes>
+        <Route path="/insights/timeline" element={<TimelineView />} />
+        <Route path="/codex/custom-viz" element={<CodexCustomVizFeature />} />
+        <Route path="/codex/operations" element={<CodexOperationsFeature />} />
+
           <Route path="/batch03" element={<Batch03Features />} />
           <Route path="/custom-views" element={<CustomViewsPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
@@ -121,6 +131,7 @@ function App() {
             <Route path="/damage-reports" element={<DamageReports />} />
             <Route path="/bids" element={<Bids />} />
             <Route path="/identity" element={<Identity />} />
+            <Route path="/return-inspection" element={<ReturnInspection />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </div>
