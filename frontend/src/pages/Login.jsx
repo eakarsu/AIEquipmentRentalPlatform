@@ -23,10 +23,6 @@ export default function Login({ onLogin }) {
     }
   };
 
-  const fillDemo = () => {
-    setForm({ email: 'demo@rental.com', password: 'password123', name: 'Demo User' });
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -99,14 +95,6 @@ export default function Login({ onLogin }) {
               )}
             </button>
           </form>
-
-          {/* Demo Button */}
-          <button
-            onClick={fillDemo}
-            className="w-full mt-4 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white rounded-xl font-semibold transition-all shadow-lg shadow-emerald-500/20"
-          >
-            Fill Demo Credentials
-          </button>
 
           <div className="mt-6 text-center">
             <button

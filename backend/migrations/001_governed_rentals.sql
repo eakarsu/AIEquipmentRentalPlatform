@@ -1,0 +1,8 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS ai_insights (id SERIAL PRIMARY KEY, insight_type VARCHAR(100) NOT NULL, entity_id VARCHAR(100), entity_type VARCHAR(100), result_text TEXT NOT NULL, result_json JSONB, model_used VARCHAR(200), user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, created_at TIMESTAMP DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS idx_ai_insights_user ON ai_insights(user_id);
+CREATE TABLE IF NOT EXISTS governed_rentals (id BIGSERIAL PRIMARY KEY, tenant_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, equipment_id BIGINT NOT NULL, renter_id BIGINT NOT NULL, starts_at TIMESTAMPTZ NOT NULL, ends_at TIMESTAMPTZ NOT NULL, state TEXT NOT NULL DEFAULT 'requested', quote JSONB NOT NULL, identity_verified BOOLEAN NOT NULL DEFAULT FALSE, maintenance_clear BOOLEAN NOT NULL DEFAULT FALSE, contract_signed BOOLEAN NOT NULL DEFAULT FALSE, version INTEGER NOT NULL DEFAULT 1, created_by BIGINT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(tenant_id,idempotency_key));
+CREATE TABLE IF NOT EXISTS rental_custody_events (id BIGSERIAL PRIMARY KEY, tenant_id TEXT NOT NULL, rental_id BIGINT REFERENCES governed_rentals(id), actor_id BIGINT, action TEXT NOT NULL, evidence JSONB NOT NULL DEFAULT '{}', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS rental_adapter_events (id BIGSERIAL PRIMARY KEY, tenant_id TEXT NOT NULL, provider TEXT NOT NULL, external_id TEXT NOT NULL, status TEXT NOT NULL, error_code TEXT, payload_checksum TEXT, occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(tenant_id,provider,external_id,status));
+CREATE INDEX IF NOT EXISTS governed_rentals_tenant_period_idx ON governed_rentals(tenant_id,equipment_id,starts_at,ends_at);
+COMMIT;

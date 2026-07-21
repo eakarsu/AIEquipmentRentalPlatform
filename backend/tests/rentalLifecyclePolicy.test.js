@@ -1,0 +1,6 @@
+'use strict';
+const test = require('node:test'); const assert = require('node:assert/strict'); const { quote, assertTransition } = require('../domain/rentalLifecyclePolicy');
+test('quote uses integer cents and calendar duration', () => assert.deepEqual(quote({ startsAt: '2026-03-01T00:00:00Z', endsAt: '2026-03-03T00:00:00Z', dailyRate: 100, taxBps: 825, deposit: 50 }), { days: 2, subtotalCents: 20000, taxCents: 1650, depositCents: 5000, totalAuthorizedCents: 26650 }));
+test('dispatch enforces custody prerequisites', () => { assert.throws(() => assertTransition('contracted', 'dispatched', { role: 'owner', identityVerified: true, maintenanceClear: true }), /signed/); assert.equal(assertTransition('contracted', 'dispatched', { role: 'owner', identityVerified: true, maintenanceClear: true, contractSigned: true }), true); });
+test('lifecycle rejects skips', () => assert.throws(() => assertTransition('requested', 'dispatched', {}), /invalid/));
+test('closure requires evidence and reconciliation', () => { assert.throws(() => assertTransition('inspection_pending', 'closed', { role: 'owner', evidenceId: 'inspection:2' }), /reconciliation/); assert.equal(assertTransition('inspection_pending', 'closed', { role: 'owner', evidenceId: 'inspection:2', reconciliationReference: 'ledger:7' }), true); });

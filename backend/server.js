@@ -38,28 +38,6 @@ app.use(express.json({ limit: '10mb' }));
 // Apply general rate limiter to all /api/* routes.
 app.use('/api/', generalLimiter);
 
-// Create ai_insights table if it doesn't exist (with JSONB result column)
-pool.query(`
-  CREATE TABLE IF NOT EXISTS ai_insights (
-    id SERIAL PRIMARY KEY,
-    insight_type VARCHAR(100) NOT NULL,
-    entity_id VARCHAR(100),
-    entity_type VARCHAR(100),
-    result_text TEXT NOT NULL,
-    result_json JSONB,
-    model_used VARCHAR(200) DEFAULT 'anthropic/claude-3-5-sonnet-20241022',
-    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_at TIMESTAMP DEFAULT NOW()
-  )
-`).then(async () => {
-  try {
-    await pool.query(`ALTER TABLE ai_insights ADD COLUMN IF NOT EXISTS result_json JSONB`);
-    await pool.query(`CREATE INDEX IF NOT EXISTS idx_ai_insights_user ON ai_insights(user_id)`);
-    await pool.query(`CREATE INDEX IF NOT EXISTS idx_ai_insights_type ON ai_insights(insight_type)`);
-    await pool.query(`CREATE INDEX IF NOT EXISTS idx_ai_insights_created ON ai_insights(created_at DESC)`);
-  } catch (e) { /* ignore */ }
-}).catch(err => console.error('Failed to create ai_insights table:', err.message));
-
 // Routes
 app.use('/api/auth', authLimiter, require('./routes/auth'));
 app.use('/api/equipment', require('./routes/equipmentNearby')); // mount /nearby before /api/equipment to avoid :id capture
@@ -79,19 +57,13 @@ app.use('/api/white-label', require('./routes/whiteLabel'));
 app.use('/api/job-board-integration', require('./routes/jobBoardIntegration'));
 app.use('/api/maintenance-marketplace', require('./routes/maintenanceMarketplace'));
 app.use('/api/return-inspection', require('./routes/returnInspection'));
+app.use('/api/governed-rentals', require('./routes/governedRentals'));
 
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-
-// === Batch 03 Gaps & Frontend Mounts ===
-try {
-  const _batch03 = require('./routes/batch03Gaps');
-  if (typeof authenticateToken === 'function') app.use('/api', authenticateToken, _batch03);
-  else app.use('/api', _batch03);
-} catch (_e) { /* batch03 gap routes optional */ }
 
 // === Custom Views (Rental Views) - mounted BEFORE 404 handler ===
 try {
