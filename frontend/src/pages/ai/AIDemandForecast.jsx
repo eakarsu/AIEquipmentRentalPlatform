@@ -1,3 +1,4 @@
+import NativeAIControls from "../../components/NativeAIControls.jsx";
 import React, { useState } from 'react';
 import api from '../../api';
 import toast from 'react-hot-toast';
@@ -16,7 +17,7 @@ export default function AIDemandForecast() {
   };
 
   return (
-    <div>
+    <NativeAIControls busy={loading} context="EquipmentRentalPlatform"><div>
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center"><FiTrendingUp className="text-white" size={24} /></div>
         <div><h1 className="text-2xl font-bold">AI Demand Forecast</h1><p className="text-gray-500">Predict rental demand and market trends</p></div>
@@ -25,12 +26,12 @@ export default function AIDemandForecast() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-3 gap-4">
             <div><label className="block text-sm font-medium mb-1">Category</label>
-              <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full px-3 py-2 border rounded-lg">
+              <select data-ai-field={"category"} value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full px-3 py-2 border rounded-lg">
                 <option value="">All Categories</option><option>Construction</option><option>Landscaping</option><option>Industrial</option><option>Events</option><option>Technology</option><option>Transportation</option>
               </select></div>
-            <div><label className="block text-sm font-medium mb-1">Location</label><input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g., Northeast US" /></div>
+            <div><label className="block text-sm font-medium mb-1">Location</label><input data-ai-field={"location"} value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g., Northeast US" /></div>
             <div><label className="block text-sm font-medium mb-1">Time Period</label>
-              <select value={form.time_period} onChange={e => setForm({...form, time_period: e.target.value})} className="w-full px-3 py-2 border rounded-lg">
+              <select data-ai-field={"time_period"} value={form.time_period} onChange={e => setForm({...form, time_period: e.target.value})} className="w-full px-3 py-2 border rounded-lg">
                 <option>Next month</option><option>Next 3 months</option><option>Next 6 months</option><option>Next year</option>
               </select></div>
           </div>
@@ -38,6 +39,6 @@ export default function AIDemandForecast() {
         </form>
       </div>
       <AIResponseDisplay response={result?.analysis} loading={loading} type="demand-forecast" />
-    </div>
+    </div></NativeAIControls>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import NativeAIReport, { reportText, reportValue } from '../components/NativeAIReport';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import { FiCpu, FiSearch, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
@@ -28,7 +30,7 @@ export default function AIInsights() {
       const params = { page, limit: 20 };
       if (insightType) params.insight_type = insightType;
       const { data } = await api.get('/ai/insights', { params });
-      setItems(data.data || []);
+      setItems(recordRows(data));
       setPagination(data.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 });
     } catch (err) {
       toast.error('Failed to load AI insights');
@@ -38,14 +40,10 @@ export default function AIInsights() {
   };
 
   const renderPreview = (row) => {
-    if (row.result_json) {
-      const txt = JSON.stringify(row.result_json);
-      return txt.length > 240 ? txt.substring(0, 240) + '…' : txt;
-    }
-    if (row.result_text) {
-      return row.result_text.length > 240 ? row.result_text.substring(0, 240) + '…' : row.result_text;
-    }
-    return 'No content';
+    const value = row.result_json ?? row.result_text;
+    if (value === null || value === undefined) return 'No content';
+    const text = reportText(reportValue(value)).replace(/\s+/g, ' ').trim();
+    return text.length > 240 ? `${text.substring(0, 240)}…` : text;
   };
 
   return (
@@ -150,15 +148,12 @@ export default function AIInsights() {
             <div className="text-xs text-gray-500 mb-4">
               Model: {selected.model_used}
             </div>
-            {selected.result_json ? (
-              <pre className="whitespace-pre-wrap break-words bg-gray-50 p-4 rounded-lg text-sm">
-                {JSON.stringify(selected.result_json, null, 2)}
-              </pre>
-            ) : (
-              <pre className="whitespace-pre-wrap break-words bg-gray-50 p-4 rounded-lg text-sm">
-                {selected.result_text}
-              </pre>
-            )}
+            <NativeAIReport
+              response={selected.result_json ?? selected.result_text}
+              title={`${selected.insight_type} report`}
+              model={selected.model_used}
+              tokens={selected.tokens_used}
+            />
           </div>
         </div>
       )}

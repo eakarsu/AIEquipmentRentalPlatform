@@ -1,3 +1,4 @@
+import NativeAIControls from "../../components/NativeAIControls.jsx";
 import React, { useState } from 'react';
 import api from '../../api';
 import toast from 'react-hot-toast';
@@ -20,7 +21,7 @@ export default function AIPriceOptimization() {
   };
 
   return (
-    <div>
+    <NativeAIControls busy={loading} context="EquipmentRentalPlatform"><div>
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
           <FiDollarSign className="text-white" size={24} />
@@ -36,25 +37,25 @@ export default function AIPriceOptimization() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Equipment Name</label>
-              <input value={form.equipment_name} onChange={e => setForm({...form, equipment_name: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none" required placeholder="e.g., CAT 320 Excavator" />
+              <input data-ai-field={"equipment_name"} value={form.equipment_name} onChange={e => setForm({...form, equipment_name: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none" required placeholder="e.g., CAT 320 Excavator" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+              <select data-ai-field={"category"} value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg">
                 <option>Construction</option><option>Landscaping</option><option>Industrial</option><option>Events</option><option>Technology</option><option>Transportation</option>
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Condition (1-10)</label>
-              <input type="number" min="1" max="10" value={form.condition} onChange={e => setForm({...form, condition: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" />
+              <input data-ai-field={"condition"} type="number" min="1" max="10" value={form.condition} onChange={e => setForm({...form, condition: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-              <input value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" required placeholder="e.g., New York, NY" />
+              <input data-ai-field={"location"} value={form.location} onChange={e => setForm({...form, location: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" required placeholder="e.g., New York, NY" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Daily Rate ($)</label>
-              <input type="number" value={form.current_rate} onChange={e => setForm({...form, current_rate: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" required placeholder="e.g., 450" />
+              <input data-ai-field={"current_rate"} type="number" value={form.current_rate} onChange={e => setForm({...form, current_rate: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" required placeholder="e.g., 450" />
             </div>
           </div>
           <button type="submit" disabled={loading} className="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50">
@@ -64,6 +65,6 @@ export default function AIPriceOptimization() {
       </div>
 
       <AIResponseDisplay response={result?.analysis} loading={loading} type="price-optimization" />
-    </div>
+    </div></NativeAIControls>
   );
 }

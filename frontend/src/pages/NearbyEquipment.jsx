@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import { FiMapPin } from 'react-icons/fi';
 
@@ -15,8 +16,9 @@ export default function NearbyEquipment() {
     setLoading(true);
     try {
       const r = await api.get('/equipment/nearby', { params: { lat, lng, radius_km: radius } });
-      setItems(r.data?.data || []);
-      toast.success(`Found ${r.data?.count ?? 0} items within ${radius} km`);
+      setItems(recordRows(r.data));
+      if (r.data?.message) toast(r.data.message);
+      else toast.success(`Found ${r.data?.count ?? 0} items within ${radius} km`);
     } catch (err) {
       toast.error(err.response?.data?.error || 'Search failed');
     } finally { setLoading(false); }

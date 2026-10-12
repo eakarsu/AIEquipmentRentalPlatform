@@ -1,25 +1,46 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import api from '../api';
 import toast from 'react-hot-toast';
 import { FiTruck, FiMail, FiLock, FiLogIn, FiUserPlus } from 'react-icons/fi';
 
 export default function Login({ onLogin }) {
+  const demoLoginLock = useRef(false);
+  const [demoLoginBusy, setDemoLoginBusy] = useState(false);
+  const demoCredentials = {
+    email: import.meta.env.VITE_DEMO_EMAIL || '',
+    password: import.meta.env.VITE_DEMO_PASSWORD || '',
+  };
+  const demoLoginEnabled = import.meta.env.DEV && Boolean(demoCredentials.email && demoCredentials.password);
+
   const [isRegister, setIsRegister] = useState(false);
   const [form, setForm] = useState({ email: '', password: '', name: '' });
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e, demoLoginCredentials) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const endpoint = isRegister ? '/auth/register' : '/auth/login';
-      const { data } = await api.post(endpoint, form);
-      toast.success(isRegister ? 'Account created!' : 'Welcome back!');
+      const endpoint = demoLoginCredentials ? '/auth/login' : isRegister ? '/auth/register' : '/auth/login';
+      const { data } = await api.post(endpoint, demoLoginCredentials ? { ...form, ...demoLoginCredentials } : form);
+      toast.success(demoLoginCredentials || !isRegister ? 'Welcome back!' : 'Account created!');
       onLogin(data.user, data.token);
     } catch (err) {
       toast.error(err.response?.data?.error || 'Something went wrong');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (event) => {
+    if (!demoLoginEnabled || demoLoginLock.current) return;
+    demoLoginLock.current = true;
+    setDemoLoginBusy(true);
+    setForm((current) => ({ ...current, ...demoCredentials }));
+    try {
+      await handleSubmit(event, demoCredentials);
+    } finally {
+      demoLoginLock.current = false;
+      setDemoLoginBusy(false);
     }
   };
 
@@ -82,15 +103,18 @@ export default function Login({ onLogin }) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => { setForm((current) => ({ ...current, email: import.meta.env.VITE_DEMO_EMAIL || '', password: import.meta.env.VITE_DEMO_PASSWORD || '' })); }}
-              disabled={!import.meta.env.VITE_DEMO_EMAIL || !import.meta.env.VITE_DEMO_PASSWORD}
-              aria-label="Auto Fill Demo Credentials"
-              style={{ width: '100%', marginBottom: '12px', padding: '10px 14px', borderRadius: '8px', border: '1px solid currentColor', background: 'transparent', cursor: 'pointer' }}
-            >
-              Auto Fill Demo Credentials
-            </button>
+            {!isRegister && (
+              <button
+                type="button"
+                onClick={handleDemoLogin}
+                disabled={demoLoginBusy || loading || !demoLoginEnabled}
+                aria-label="Log In as Demo"
+                title={demoLoginEnabled ? 'Use the configured local demo account' : 'Demo login is available only when local demo credentials are enabled'}
+                className="w-full py-3 border border-indigo-300 text-indigo-100 rounded-xl font-semibold transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {demoLoginBusy ? 'Logging in…' : 'Log In as Demo'}
+              </button>
+            )}
             <button
               type="submit"
               disabled={loading}

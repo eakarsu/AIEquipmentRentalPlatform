@@ -1,3 +1,4 @@
+import NativeAIControls from "../../components/NativeAIControls.jsx";
 import React, { useState } from 'react';
 import api from '../../api';
 import toast from 'react-hot-toast';
@@ -33,7 +34,7 @@ export default function AIDynamicSeasonalPricing() {
   };
 
   return (
-    <div>
+    <NativeAIControls busy={loading} context="EquipmentRentalPlatform"><div>
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
           <FiTrendingUp className="text-white" size={24} />
@@ -48,15 +49,15 @@ export default function AIDynamicSeasonalPricing() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Equipment ID</label>
-              <input value={form.equipment_id} onChange={e => setForm({ ...form, equipment_id: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. 12" />
+              <input data-ai-field={"equipment_id"} value={form.equipment_id} onChange={e => setForm({ ...form, equipment_id: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. 12" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Category</label>
-              <input value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. excavator" />
+              <input data-ai-field={"category"} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. excavator" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Region</label>
-              <input value={form.region} onChange={e => setForm({ ...form, region: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. Northeast US" />
+              <input data-ai-field={"region"} value={form.region} onChange={e => setForm({ ...form, region: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="e.g. Northeast US" />
             </div>
           </div>
           <button type="submit" disabled={loading} className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50">
@@ -65,6 +66,6 @@ export default function AIDynamicSeasonalPricing() {
         </form>
       </div>
       <AIResponseDisplay response={result?.analysis} loading={loading} type="dynamic-seasonal-pricing" />
-    </div>
+    </div></NativeAIControls>
   );
 }

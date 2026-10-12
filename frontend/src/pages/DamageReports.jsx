@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import { FiAlertOctagon } from 'react-icons/fi';
 
@@ -13,7 +14,7 @@ export default function DamageReports() {
   const load = async () => {
     try {
       const r = await api.get('/damage-reports');
-      setReports(r.data?.data || []);
+      setReports(recordRows(r.data));
     } catch {}
   };
   useEffect(() => { load(); }, []);

@@ -9,6 +9,7 @@ const router = express.Router();
 async function persistInsight(insightType, entityId, entityType, resultText, userId) {
   try {
     const parsed = parseAIJson(resultText);
+    if (parsed?.status === 'unavailable') return;
     await pool.query(
       `INSERT INTO ai_insights (insight_type, entity_id, entity_type, result_text, result_json, model_used, user_id)
        VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`,
@@ -370,6 +371,7 @@ router.post('/review-analyzer', auth, aiRateLimiter, async (req, res) => {
 // 11. AI Inventory Optimizer
 router.post('/inventory-optimizer', auth, aiRateLimiter, async (req, res) => {
   try {
+    const { focus = '' } = req.body || {};
     const equipment = await pool.query(`
       SELECT e.category, e.status, COUNT(*) as count, AVG(e.daily_rate) as avg_rate,
              COUNT(r.id) as rental_count
@@ -385,6 +387,9 @@ router.post('/inventory-optimizer', auth, aiRateLimiter, async (req, res) => {
 
     Current Inventory:
     ${inventoryData}
+
+    Operator focus:
+    ${String(focus).trim() || 'Balance utilization, idle inventory, acquisition needs, and revenue opportunities.'}
 
     Provide:
     1. Inventory optimization recommendations

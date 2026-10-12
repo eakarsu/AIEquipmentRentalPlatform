@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import Modal from '../components/Modal';
 import { FiStar, FiPlus, FiSearch } from 'react-icons/fi';
@@ -18,8 +19,8 @@ export default function Reviews() {
   const loadData = async () => {
     try {
       const [revRes, eqRes] = await Promise.all([api.get('/reviews'), api.get('/equipment')]);
-      setReviews(revRes.data);
-      setEquipment(eqRes.data);
+      setReviews(recordRows(revRes.data));
+      setEquipment(recordRows(eqRes.data));
     } catch { toast.error('Failed to load'); }
   };
 

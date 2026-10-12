@@ -9,6 +9,7 @@ const router = express.Router();
 async function persistInsight(insightType, entityId, entityType, resultText, userId) {
   try {
     const parsed = parseAIJson(resultText);
+    if (parsed?.status === 'unavailable') return;
     await pool.query(
       `INSERT INTO ai_insights (insight_type, entity_id, entity_type, result_text, result_json, model_used, user_id)
        VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)`,
@@ -304,7 +305,7 @@ router.post('/fleet-analytics', auth, aiRateLimiter, async (req, res) => {
     );
 
     if (equip.rows.length === 0) {
-      return res.status(404).json({ error: 'No equipment found for this owner' });
+      return res.json({ analytics: { status: 'unavailable', summary: 'No equipment is listed for this owner. Select an owner with equipment before requesting fleet analytics.' } });
     }
 
     const rentals = await pool.query(
@@ -391,10 +392,10 @@ router.post('/insurance-claim-assist', auth, aiRateLimiter, async (req, res) => 
          WHERE d.id = $1`,
         [damage_report_id]
       );
-      if (r.rows.length === 0) return res.status(404).json({ error: 'Damage report not found' });
+      if (r.rows.length === 0) return res.json({ claim: { status: 'unavailable', summary: 'No damage report matches this selection. Submit or select an existing damage report before drafting a claim.' } });
       report = r.rows[0];
     } catch (err) {
-      return res.status(404).json({ error: 'damage_reports table unavailable; submit a damage report first' });
+      return res.json({ claim: { status: 'unavailable', summary: 'Damage reports are unavailable. Submit a damage report before drafting a claim.' } });
     }
 
     if (report.owner_id !== req.user.id && report.renter_id !== req.user.id && report.submitted_by !== req.user.id && req.user.role !== 'admin') {

@@ -1,3 +1,4 @@
+import NativeAIControls from "../../components/NativeAIControls.jsx";
 import React, { useState } from 'react';
 import api from '../../api';
 import toast from 'react-hot-toast';
@@ -33,7 +34,7 @@ export default function AIAgenticMarketplaceSearch() {
   };
 
   return (
-    <div>
+    <NativeAIControls busy={loading} context="EquipmentRentalPlatform"><div>
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center">
           <FiSearch className="text-white" size={24} />
@@ -47,7 +48,7 @@ export default function AIAgenticMarketplaceSearch() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">What do you need?</label>
-            <textarea
+            <textarea data-ai-field={"query"}
               rows={3}
               value={form.query}
               onChange={e => setForm({ ...form, query: e.target.value })}
@@ -58,19 +59,19 @@ export default function AIAgenticMarketplaceSearch() {
           <div className="grid grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Budget / day ($)</label>
-              <input type="number" min="0" step="1" value={form.budget_per_day} onChange={e => setForm({ ...form, budget_per_day: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <input data-ai-field={"budget_per_day"} type="number" min="0" step="1" value={form.budget_per_day} onChange={e => setForm({ ...form, budget_per_day: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Window (days)</label>
-              <input type="number" min="1" value={form.window_days} onChange={e => setForm({ ...form, window_days: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <input data-ai-field={"window_days"} type="number" min="1" value={form.window_days} onChange={e => setForm({ ...form, window_days: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Location</label>
-              <input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="optional" />
+              <input data-ai-field={"location"} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border rounded-lg" placeholder="optional" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Max results</label>
-              <input type="number" min="1" max="25" value={form.max_results} onChange={e => setForm({ ...form, max_results: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <input data-ai-field={"max_results"} type="number" min="1" max="25" value={form.max_results} onChange={e => setForm({ ...form, max_results: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
             </div>
           </div>
           <button type="submit" disabled={loading} className="px-6 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50">
@@ -89,6 +90,6 @@ export default function AIAgenticMarketplaceSearch() {
         </div>
       )}
       <AIResponseDisplay response={result?.analysis} loading={loading} type="agentic-marketplace-search" />
-    </div>
+    </div></NativeAIControls>
   );
 }

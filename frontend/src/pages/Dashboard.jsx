@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import { recordRows, recordTotal } from '../recordPayload';
 import { FiTruck, FiFileText, FiStar, FiDollarSign, FiTrendingUp, FiUsers, FiActivity } from 'react-icons/fi';
 
 export default function Dashboard() {
@@ -16,19 +17,22 @@ export default function Dashboard() {
   const loadData = async () => {
     try {
       const [eqRes, rentalRes, reviewRes] = await Promise.all([
-        api.get('/equipment'),
-        api.get('/rentals'),
+        api.get('/equipment', { params: { limit: 100 } }),
+        api.get('/rentals', { params: { limit: 100 } }),
         api.get('/reviews'),
       ]);
-      const totalRevenue = rentalRes.data.reduce((sum, r) => sum + parseFloat(r.total_cost || 0), 0);
+      const equipment = recordRows(eqRes.data);
+      const rentals = recordRows(rentalRes.data);
+      const reviews = recordRows(reviewRes.data);
+      const totalRevenue = rentals.reduce((sum, r) => sum + parseFloat(r.total_cost || 0), 0);
       setStats({
-        equipment: eqRes.data.length,
-        rentals: rentalRes.data.length,
-        reviews: reviewRes.data.length,
+        equipment: recordTotal(eqRes.data),
+        rentals: recordTotal(rentalRes.data),
+        reviews: recordTotal(reviewRes.data),
         revenue: totalRevenue,
       });
-      setRecentEquipment(eqRes.data.slice(0, 5));
-      setRecentRentals(rentalRes.data.slice(0, 5));
+      setRecentEquipment(equipment.slice(0, 15));
+      setRecentRentals(rentals.slice(0, 15));
     } catch (err) {
       console.error(err);
     }

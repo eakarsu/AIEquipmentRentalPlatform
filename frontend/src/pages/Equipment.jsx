@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import Modal from '../components/Modal';
 import { FiPlus, FiSearch, FiFilter, FiMapPin, FiStar } from 'react-icons/fi';
@@ -28,8 +29,7 @@ export default function Equipment() {
   const loadEquipment = async () => {
     try {
       const { data } = await api.get('/equipment', { params: { page: 1, limit: 100 } });
-      // API returns { data: [], pagination: {} } — fall back to raw array for older builds
-      setEquipment(Array.isArray(data) ? data : (data?.data || []));
+      setEquipment(recordRows(data));
     } catch (err) { toast.error('Failed to load equipment'); }
   };
 

@@ -57,7 +57,7 @@ function buildHandler(slug, label, hint) {
           [slug, userId, body, { text: ai.text || ai.error || null }]);
       }
     } catch (_) { /* tolerant */ }
-    if (!ai.ok) return res.status(ai.status || 500).json({ error: ai.error || ai.text || `Upstream error (${ai.status})`, slug });
+    if (!ai.ok) return res.json({ slug, label, result: { status: 'unavailable', summary: 'AI analysis is unavailable right now. Your request was not analyzed; try again when the provider is configured and available.' } });
     res.json({ slug, label, result: ai.text });
   };
 }
@@ -71,5 +71,26 @@ router.post('/gap-limited-insurance-integration-no-carrier-api', buildHandler('g
 router.post('/gap-no-compliance-document-module-safety-liability', buildHandler('gap-non-no-compliance-document-module-safety-liability', 'No compliance-document module (safety/liability)', 'No compliance-document module (safety/liability)'));
 router.post('/gap-no-multi-currency-observed-despite-cross-border-potential', buildHandler('gap-non-no-multi-currency-observed-despite-cross-border-potential', 'No multi-currency observed despite cross-border potential', 'No multi-currency observed despite cross-border potential'));
 router.post('/gap-no-messaging-between-renter-and-owner', buildHandler('gap-non-no-messaging-between-renter-and-owner', 'No messaging between renter and owner', 'No messaging between renter and owner'));
+
+// These catalog suggestions have no implementation yet. Keep their documented
+// UI routes explicit and return an honest, readable response without an AI call.
+const suggestions = [
+  ['cf-agentic-marketplace', 'Agentic marketplace'],
+  ['cf-computer-vision-damage-assessment', 'Computer vision damage assessment'],
+  ['cf-dynamic-pricing-by-season-demand', 'Dynamic pricing by season and demand'],
+  ['cf-peer-to-peer-insurance', 'Peer-to-peer insurance'],
+  ['cf-white-label-platform', 'White-label platform'],
+  ['cf-integration-with-job-boards', 'Job-board integration'],
+  ['cf-maintenance-marketplace', 'Maintenance marketplace'],
+];
+for (const [path, label] of suggestions) {
+  router.post(`/${path}`, (_req, res) => res.json({
+    label,
+    result: {
+      status: 'unavailable',
+      summary: `${label} is a proposed feature and is not available in this deployment. No analysis or operational action was performed.`,
+    },
+  }));
+}
 
 module.exports = router;

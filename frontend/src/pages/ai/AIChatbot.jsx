@@ -1,7 +1,8 @@
+import NativeAIControls from "../../components/NativeAIControls.jsx";
 import React, { useState, useRef, useEffect } from 'react';
 import api from '../../api';
 import toast from 'react-hot-toast';
-import ReactMarkdown from 'react-markdown';
+import NativeAIReport from '../../components/NativeAIReport';
 import { FiMessageSquare, FiSend, FiCpu, FiUser } from 'react-icons/fi';
 
 export default function AIChatbot() {
@@ -30,7 +31,7 @@ export default function AIChatbot() {
   };
 
   return (
-    <div className="h-[calc(100vh-120px)] flex flex-col">
+    <NativeAIControls busy={loading} context="EquipmentRentalPlatform"><div className="h-[calc(100vh-120px)] flex flex-col">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center"><FiMessageSquare className="text-white" size={24} /></div>
         <div><h1 className="text-2xl font-bold">AI Chatbot</h1><p className="text-gray-500">Your intelligent rental assistant</p></div>
@@ -45,7 +46,7 @@ export default function AIChatbot() {
               </div>
               <div className={`max-w-[70%] rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-800'}`}>
                 {msg.role === 'assistant' ? (
-                  <div className="ai-response prose prose-sm max-w-none"><ReactMarkdown>{msg.content}</ReactMarkdown></div>
+                  <div className="ai-response prose prose-sm max-w-none"><NativeAIReport response={msg.content} compact /></div>
                 ) : (
                   <p className="text-sm">{msg.content}</p>
                 )}
@@ -62,10 +63,10 @@ export default function AIChatbot() {
         </div>
 
         <form onSubmit={sendMessage} className="p-4 border-t border-gray-100 flex gap-3">
-          <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about equipment, pricing, rentals..." className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400" disabled={loading} />
+          <input data-ai-field={"input"} value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about equipment, pricing, rentals..." className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400" disabled={loading} />
           <button type="submit" disabled={loading || !input.trim()} className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors disabled:opacity-50"><FiSend size={18} /></button>
         </form>
       </div>
-    </div>
+    </div></NativeAIControls>
   );
 }

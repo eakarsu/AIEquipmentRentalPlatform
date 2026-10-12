@@ -46,6 +46,7 @@ app.use('/api/rentals', require('./routes/rentals'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/ai', require('./routes/ai'));
 app.use('/api/ai', require('./routes/aiNew'));
+app.use('/api', require('./routes/batch03Gaps'));
 app.use('/api/bids', require('./routes/bids'));
 app.use('/api/damage-reports', require('./routes/damageReports'));
 app.use('/api/identity', require('./routes/identity'));

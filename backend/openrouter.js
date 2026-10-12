@@ -38,33 +38,45 @@ function parseAIJson(content) {
 }
 
 async function callOpenRouter(systemPrompt, userPrompt, options = {}) {
-  const baseUrl = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/$/, '');
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': 'http://localhost:3000',
-      'X-Title': 'AI Equipment Rental Platform',
-    },
-    body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || 'anthropic/claude-3-5-sonnet-20241022',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      max_tokens: options.maxTokens || 2000,
-      temperature: options.temperature || 0.7,
-    }),
+  const unavailable = (reason) => JSON.stringify({
+    status: 'unavailable',
+    message: 'AI analysis is temporarily unavailable. Your input was not analyzed.',
+    reason,
   });
-
-  const data = await response.json();
-
-  if (data.error) {
-    throw new Error(data.error.message || 'OpenRouter API error');
+  if (!process.env.OPENROUTER_API_KEY) {
+    return unavailable('The AI provider is not configured.');
   }
+  const baseUrl = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/$/, '');
+  try {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'http://localhost:3000',
+        'X-Title': 'AI Equipment Rental Platform',
+      },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_MODEL || 'anthropic/claude-3-5-sonnet-20241022',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        max_tokens: options.maxTokens || 2000,
+        temperature: options.temperature || 0.7,
+      }),
+    });
 
-  return data.choices[0].message.content;
+    if (!response.ok) return unavailable('The AI provider rejected the request. Please try again later.');
+    const data = await response.json();
+
+    if (data.error || typeof data.choices?.[0]?.message?.content !== 'string') {
+      return unavailable('The AI provider did not return a usable response. Please try again later.');
+    }
+    return data.choices[0].message.content;
+  } catch (_) {
+    return unavailable('The AI provider could not be reached. Please try again later.');
+  }
 }
 
 module.exports = { callOpenRouter, parseAIJson };

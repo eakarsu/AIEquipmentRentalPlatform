@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import { FiTrendingUp } from 'react-icons/fi';
 
@@ -11,11 +12,12 @@ export default function Bids() {
   const [bids, setBids] = useState([]);
   const [reserve, setReserve] = useState(null);
 
+  useEffect(() => { load(); }, []);
+
   const load = async () => {
-    if (!equipmentId) return setBids([]);
     try {
-      const r = await api.get('/bids', { params: { equipment_id: equipmentId } });
-      setBids(r.data?.data || []);
+      const r = await api.get('/bids', { params: equipmentId ? { equipment_id: equipmentId } : {} });
+      setBids(recordRows(r.data));
     } catch {}
   };
 

@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import { recordRows } from '../recordPayload';
 import toast from 'react-hot-toast';
 import { FiFileText, FiSearch, FiCalendar, FiDollarSign } from 'react-icons/fi';
+import RecordDialog from '../components/RecordDialog';
 
 export default function Rentals() {
   const [rentals, setRentals] = useState([]);
+  const [detail, setDetail] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const navigate = useNavigate();
@@ -13,7 +16,7 @@ export default function Rentals() {
   useEffect(() => { loadRentals(); }, []);
 
   const loadRentals = async () => {
-    try { const { data } = await api.get('/rentals'); setRentals(data); }
+    try { const { data } = await api.get('/rentals', { params: { limit: 100 } }); setRentals(recordRows(data)); }
     catch { toast.error('Failed to load rentals'); }
   };
 
@@ -62,7 +65,7 @@ export default function Rentals() {
           </thead>
           <tbody className="divide-y divide-gray-50">
             {filtered.map((r) => (
-              <tr key={r.id} onClick={() => navigate(`/rentals/${r.id}`)} className="hover:bg-gray-50 cursor-pointer transition-colors">
+              <tr key={r.id} onClick={() => setDetail(r)} className="hover:bg-gray-50 cursor-pointer transition-colors">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
@@ -88,6 +91,20 @@ export default function Rentals() {
         </table>
         {filtered.length === 0 && <div className="p-12 text-center text-gray-400">No rentals found</div>}
       </div>
+
+      {detail && (
+        <RecordDialog
+          item={detail}
+          title="Rental details"
+          onClose={() => setDetail(null)}
+          onEdit={(row) => navigate(`/rentals/${row.id}`)}
+          onDelete={async (row) => {
+            try { await api.delete(`/rentals/${row.id}`); toast.success('Rental deleted'); loadRentals(); }
+            catch { toast.error('Failed to delete rental'); }
+            setDetail(null);
+          }}
+        />
+      )}
     </div>
   );
 }

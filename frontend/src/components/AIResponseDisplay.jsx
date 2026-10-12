@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
+import NativeAIReport from './NativeAIReport';
 import { FiCpu, FiLoader } from 'react-icons/fi';
 
 export default function AIResponseDisplay({ response, loading, type }) {
@@ -21,7 +21,7 @@ export default function AIResponseDisplay({ response, loading, type }) {
     );
   }
 
-  if (!response) return null;
+  if (response === null || response === undefined) return null;
 
   const typeLabels = {
     'price-optimization': 'Price Optimization Analysis',
@@ -39,6 +39,10 @@ export default function AIResponseDisplay({ response, loading, type }) {
     'risk-assessment': 'Risk Assessment Report',
     'description-generator': 'Generated Description',
     'insurance-advisor': 'Insurance Advisory',
+    'fleet-analytics': 'Fleet Analytics Report',
+    'insurance-claim-assist': 'Insurance Claim Draft',
+    'dynamic-seasonal-pricing': 'Seasonal Pricing Analysis',
+    'agentic-marketplace-search': 'Marketplace Search Analysis',
   };
 
   return (
@@ -58,7 +62,7 @@ export default function AIResponseDisplay({ response, loading, type }) {
 
       {/* Content */}
       <div className="p-6 ai-response prose prose-indigo max-w-none">
-        <ReactMarkdown>{response}</ReactMarkdown>
+        <NativeAIReport response={response} title={typeLabels[type] || 'AI Analysis'} compact />
       </div>
 
       {/* Footer */}
