@@ -59,6 +59,7 @@ app.use('/api/job-board-integration', require('./routes/jobBoardIntegration'));
 app.use('/api/maintenance-marketplace', require('./routes/maintenanceMarketplace'));
 app.use('/api/return-inspection', require('./routes/returnInspection'));
 app.use('/api/governed-rentals', require('./routes/governedRentals'));
+app.use('/api/feature-pack', require('./routes/featurePack').default);
 
 // Health check
 app.get('/api/health', (req, res) => {
